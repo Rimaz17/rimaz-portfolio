@@ -4,8 +4,8 @@ import { useRef, type ReactNode } from "react"
 import { gsap, useGSAP } from "@/lib/gsap"
 
 /**
- * Fades its children up once as they enter the viewport. Content is visible
- * by default; the animation only runs when motion is allowed.
+ * Fades its children up as they enter the viewport, every time they scroll
+ * back into view from below. The animation only runs when motion is allowed.
  */
 export function Reveal({
   children,
@@ -32,7 +32,9 @@ export function Reveal({
           duration: 0.9,
           ease: "power3.out",
           stagger,
-          scrollTrigger: { trigger: el, start: "top 88%", once: true },
+          // Replays: reset once the block is scrolled back below the fold,
+          // play again when it comes up into view.
+          scrollTrigger: { trigger: el, start: "top 88%", toggleActions: "play none none reset" },
         })
       })
       return () => mm.revert()
