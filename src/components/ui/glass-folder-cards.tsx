@@ -6,8 +6,9 @@ import * as React from "react"
  * Glass Folder Cards — a folder you can actually use, drawn as an object.
  *
  * Adapted from Kedhareswer Naidu's "Glassmorphism Folder Cards" on 21st.dev.
- * Local changes: `maxVisible` and `openStack` props, external file links open
- * in a new tab, and screenshot files are anchored to their top edge.
+ * Local changes: `maxVisible`, `openStack` and `lean` props, an `open` key,
+ * an entrance that replays when the folder scrolls back into view, external
+ * file links in a new tab, and screenshot files anchored to their top edge.
  *
  * Three layers, back to front: a back panel holding a piece of artwork, the
  * files the folder contains, and a frosted-glass front panel that blurs
@@ -87,8 +88,10 @@ export type GlassFolderProps = {
   maxVisible?: number
   /** Vertical gap between files when the folder is open, in folder px. */
   openStack?: number
-  /** `add` drops new files in, `more` opens a menu, `none` hides the key. */
-  action?: "add" | "more" | "none"
+  /** `add` drops new files in, `more` opens a menu, `open` is an Open / Close key, `none` hides the key. */
+  action?: "add" | "more" | "open" | "none"
+  /** Show the hover lean without a pointer (for touch screens). */
+  lean?: boolean
   /** What `add` puts in the folder. Return nothing for an "Untitled" sheet. */
   onAdd?: (files: FolderFile[]) => FolderFile | void
   onFilesChange?: (files: FolderFile[]) => void
@@ -103,7 +106,7 @@ export type GlassFolderProps = {
   onFileSelect?: (file: FolderFile, index: number) => void
   /** Width in px. Everything else scales with it; the height is 0.96 × width. */
   width?: number
-  /** Assemble itself the first time it scrolls into view. */
+  /** Assemble itself as it scrolls into view, and again each time it comes back from below. */
   appear?: boolean
   /** Delay before that entrance, in ms — for staggering a row of folders. */
   appearDelay?: number
@@ -549,6 +552,7 @@ export default function GlassFolder({
   maxVisible = 4,
   openStack,
   action = "add",
+  lean = false,
   onAdd,
   onFilesChange,
   menu = [],
@@ -609,9 +613,14 @@ export default function GlassFolder({
     }
     const io = new IntersectionObserver(
       (list) => {
-        if (!list.some((e) => e.isIntersecting)) return
-        io.disconnect()
-        t = window.setTimeout(() => setEntered(true), appearDelay)
+        const e = list[list.length - 1]
+        window.clearTimeout(t)
+        if (e.isIntersecting) {
+          t = window.setTimeout(() => setEntered(true), appearDelay)
+        } else if (e.boundingClientRect.top > 0) {
+          // Scrolled back up past it: take it apart so it assembles again next time.
+          setEntered(false)
+        }
       },
       { threshold: 0.25 },
     )
@@ -663,8 +672,11 @@ export default function GlassFolder({
   // ---- Escape and a press outside close whatever is open ------------------
   React.useEffect(() => {
     if (!open && !menuOpen) return
+    // A modal dialog opened from one of the files (a Quick Look note, say)
+    // handles its own Escape and clicks; the folder stays open behind it.
+    const inDialog = (t: EventTarget | null) => !!document.querySelector("dialog[open]") || !!(t as Element | null)?.closest?.("dialog")
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return
+      if (e.key !== "Escape" || inDialog(e.target)) return
       if (menuOpen) {
         setMenuOpen(false)
         keyRef.current?.focus()
@@ -674,6 +686,7 @@ export default function GlassFolder({
       }
     }
     const onDown = (e: PointerEvent) => {
+      if (inDialog(e.target)) return
       const t = e.target as Node
       if (menuOpen && !menuRef.current?.contains(t) && !keyRef.current?.contains(t)) setMenuOpen(false)
       if (open && !menuOpen && !rootRef.current?.contains(t)) setOpen(false)
@@ -734,6 +747,7 @@ export default function GlassFolder({
       data-tone={tone}
       data-open={open || undefined}
       data-entered={entered || undefined}
+      data-lean={lean || undefined}
       data-place={labelPlacement}
       style={
         {
@@ -876,13 +890,25 @@ export default function GlassFolder({
               ref={keyRef}
               type="button"
               className={"gf-key gf-key--" + action}
-              aria-label={action === "add" ? "Add a file to " + label : "More options for " + label}
+              aria-label={
+                action === "add"
+                  ? "Add a file to " + label
+                  : action === "open"
+                    ? (open ? "Close " : "Open ") + label
+                    : "More options for " + label
+              }
               aria-haspopup={action === "more" ? "menu" : undefined}
-              aria-expanded={action === "more" ? menuOpen : undefined}
+              aria-expanded={action === "more" ? menuOpen : action === "open" ? open : undefined}
               aria-controls={action === "more" ? "gf-menu-" + uid : undefined}
-              onClick={() => (action === "add" ? addFile() : setMenuOpen((m) => !m))}
+              onClick={() => {
+                if (action === "add") addFile()
+                else if (action === "open") setOpen(!open)
+                else setMenuOpen((m) => !m)
+              }}
             >
-              {action === "add" ? (
+              {action === "open" ? (
+                <span className="gf-key-text">{open ? "Close" : "Open"}</span>
+              ) : action === "add" ? (
                 <svg key={bump} className="gf-glyph gf-glyph--plus" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M12 4.5v15M4.5 12h15" />
                 </svg>
@@ -954,7 +980,7 @@ const GF_CSS = `
   isolation: isolate;
 }
 .gf-root[data-tone="dark"] { --gf-ink: #f5f5f7; --gf-ink-soft: rgba(245, 245, 247, .58); }
-.gf-root:hover, .gf-root:focus-within { --gf-hinge: -11deg; --gf-lift: -34px; --gf-spread: 8px; --gf-fan: 1.4deg; --gf-stack: 10px; }
+.gf-root:hover, .gf-root:focus-within, .gf-root[data-lean] { --gf-hinge: -11deg; --gf-lift: -34px; --gf-spread: 8px; --gf-fan: 1.4deg; --gf-stack: 10px; }
 .gf-root[data-open] { --gf-hinge: -24deg; --gf-lift: -96px; --gf-spread: 40px; --gf-fan: 5deg; --gf-stack: var(--gf-open-stack, 30px); }
 
 .gf-stage {
@@ -1292,6 +1318,24 @@ canvas.gf-sheet-art[data-ready] { opacity: 1; filter: none; }
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 0 0 1px rgba(255, 255, 255, .1), 0 10px 18px -8px rgba(0, 0, 0, .6);
 }
 .gf-key--more[aria-expanded="true"] { transform: scale(.96); }
+.gf-key--open {
+  width: 76px;
+  color: #111113;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .92) 0%, rgba(226, 226, 230, .82) 100%);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -2px 4px rgba(0, 0, 0, .06),
+    0 0 0 1px rgba(0, 0, 0, .16),
+    0 10px 18px -8px rgba(0, 0, 0, .3);
+}
+.gf-root[data-tone="dark"] .gf-key--open {
+  color: #f5f5f7;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, .06) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 0 0 1px rgba(255, 255, 255, .1), 0 10px 18px -8px rgba(0, 0, 0, .6);
+}
+.gf-key-text { font-size: 14px; font-weight: 550; letter-spacing: -.005em; }
 .gf-glyph { display: block; max-width: none; fill: none; stroke: currentColor; stroke-linecap: round; }
 .gf-glyph--plus { width: 26px; height: 26px; stroke-width: 1.6; animation: gf-turn .6s var(--gf-spring); }
 .gf-glyph--more { width: 30px; height: 12px; stroke-width: 1.7; }
