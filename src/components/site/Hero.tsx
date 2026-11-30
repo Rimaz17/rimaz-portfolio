@@ -1,12 +1,14 @@
 "use client"
 
 import { useRef } from "react"
-import { ArrowUpRight, Mail } from "lucide-react"
+import { ArrowUpRight, ChevronDown, Mail } from "lucide-react"
+import { useLenis } from "lenis/react"
 import { gsap, useGSAP } from "@/lib/gsap"
 import { person } from "@/content/site"
 
 export function Hero() {
   const ref = useRef<HTMLElement>(null)
+  const lenis = useLenis()
 
   useGSAP(
     () => {
@@ -21,14 +23,21 @@ export function Hero() {
           stagger: 0.08,
           clearProps: "filter",
         })
+        // A slow bob on the scroll cue, so it reads as "there's more below".
+        gsap.to("[data-cue-arrow]", { y: 5, duration: 0.9, ease: "sine.inOut", repeat: -1, yoyo: true, delay: 1.2 })
       })
       return () => mm.revert()
     },
     { scope: ref },
   )
 
+  const headline = person.headline.split(" | ")
+
   return (
-    <section ref={ref} className="mx-auto flex max-w-3xl flex-col items-center px-6 pb-10 pt-24 text-center sm:pt-32">
+    <section
+      ref={ref}
+      className="mx-auto flex min-h-[calc(100svh-3rem)] max-w-4xl flex-col items-center justify-center px-6 pb-36 pt-20 text-center sm:pb-40"
+    >
       <p data-hero className="glass inline-flex items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-4 text-[13px] text-muted-foreground">
         <span className="key-dark !h-7 !rounded-full !px-2.5 font-mono !text-[11px] tracking-wider">RS</span>
         {person.status}
@@ -37,8 +46,15 @@ export function Hero() {
       <h1 data-hero className="mt-8 text-5xl font-semibold tracking-[-0.035em] sm:text-7xl">
         {person.name}
       </h1>
-      <p data-hero className="mt-4 text-lg text-muted-foreground sm:text-xl">
-        {person.role}
+      <p data-hero className="mt-5 flex max-w-3xl flex-wrap items-center justify-center gap-x-3 gap-y-1 text-base text-muted-foreground sm:text-lg">
+        {headline.map((part, i) => (
+          <span key={part} className="inline-flex items-center gap-3">
+            {i > 0 ? (
+              <span className="hidden h-4 w-px bg-foreground/20 sm:inline-block" aria-hidden />
+            ) : null}
+            <span>{part}</span>
+          </span>
+        ))}
       </p>
       <p data-hero className="mt-6 max-w-[56ch] leading-relaxed text-foreground/80">
         {person.intro}
@@ -58,6 +74,22 @@ export function Hero() {
           <ArrowUpRight className="size-4 opacity-60" aria-hidden />
         </a>
       </div>
+
+      <a
+        data-hero
+        href="#desk"
+        onClick={(e) => {
+          if (!lenis) return
+          e.preventDefault()
+          lenis.scrollTo("#desk", { offset: -32 })
+        }}
+        className="group mt-14 flex flex-col items-center gap-2 text-[13px] text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <span>Scroll to open the desk</span>
+        <span className="glass grid size-9 place-items-center rounded-full">
+          <ChevronDown data-cue-arrow className="size-4" aria-hidden />
+        </span>
+      </a>
     </section>
   )
 }
