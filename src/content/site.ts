@@ -8,7 +8,8 @@ export type Link = { label: string; href: string };
 
 export const person = {
   name: "Rimaz Saththar",
-  role: "Backend & distributed systems engineer",
+  role: "Backend & Distributed Systems",
+  headline: "Co-Founder @QuickBrix | Backend & Distributed Systems | Open-source contributor (OpenSSL, Jaeger, Sorbet)",
   intro:
     "I build backend systems that stay correct under load: rate limiters that hold across instances, event pipelines that don't drop reports, and ordering systems that never sell the same job twice.",
   status: "CS undergraduate · Co-founder of QuickBrix",
@@ -54,7 +55,6 @@ export type Project = {
   architecture: Architecture;
   /** What the file in the folder shows: a screenshot, or generated art. */
   cover: { image?: string; art?: ArtPreset };
-  featured: boolean;
 };
 
 const S = (slug: string, file: string) => `/projects/${slug}/${file}`;
@@ -102,7 +102,6 @@ export const projects: Project[] = [
       height: 1254,
     },
     cover: { image: S("sentinel", "inspector-dashboard.webp") },
-    featured: true,
   },
   {
     slug: "rateguard",
@@ -142,7 +141,6 @@ export const projects: Project[] = [
       height: 1536,
     },
     cover: { art: "ember" },
-    featured: true,
   },
   {
     slug: "drivon",
@@ -188,7 +186,6 @@ export const projects: Project[] = [
       height: 1536,
     },
     cover: { image: S("drivon", "garage.webp") },
-    featured: true,
   },
   {
     slug: "clientele",
@@ -227,7 +224,6 @@ export const projects: Project[] = [
       height: 1536,
     },
     cover: { image: S("clientele", "dashboard.webp") },
-    featured: true,
   },
   {
     slug: "clovio",
@@ -281,7 +277,6 @@ export const projects: Project[] = [
       },
     },
     cover: { image: S("clovio", "milestones.webp") },
-    featured: true,
   },
   {
     slug: "shopsphere",
@@ -333,7 +328,6 @@ export const projects: Project[] = [
       },
     },
     cover: { image: S("shopsphere", "home.webp") },
-    featured: false,
   },
   {
     slug: "linkforge",
@@ -386,7 +380,6 @@ export const projects: Project[] = [
       },
     },
     cover: { image: S("linkforge", "dashboard.webp") },
-    featured: false,
   },
   {
     slug: "recruitflow",
@@ -435,7 +428,6 @@ export const projects: Project[] = [
       },
     },
     cover: { image: S("recruitflow", "board.webp") },
-    featured: false,
   },
   {
     slug: "pricetracker",
@@ -487,7 +479,6 @@ export const projects: Project[] = [
       },
     },
     cover: { art: "verdant" },
-    featured: false,
   },
 ];
 
@@ -528,17 +519,129 @@ export type Contribution = {
   note: string;
   pr: string;
   href: string;
+  issue: string;
   status: "Merged" | "Approved";
+  /** When it was merged, or where it stands if not merged yet. */
+  when: string;
+  /** One-line summary for lists. */
   detail: string;
+  /** The Quick Look headline. */
+  headline: string;
+  story: { problem: string; fix: string; result: string };
+  /** A related write-up, if there is one. */
+  writeup?: string;
 };
 
 export const openSource: Contribution[] = [
-  { project: "Jaeger", language: "Go", note: "CNCF graduated · 23k stars", pr: "#10168", href: "https://github.com/jaegertracing/jaeger/pull/10168", status: "Merged", detail: "Fixed the Badger dependency graph silently counting only the newest 100 traces in a window." },
-  { project: "OpenSSL", language: "C", note: "31k stars", pr: "#33632", href: "https://github.com/openssl/openssl/pull/33632", status: "Approved", detail: "Fixed ASN1_item_print() cutting off its output at every ENUMERATED field, a bug present since 2015." },
-  { project: "Sorbet", language: "C++", note: "Stripe's Ruby type checker", pr: "#10907", href: "https://github.com/sorbet/sorbet/pull/10907", status: "Merged", detail: "Traced a fuzzer-found parser segfault to stale error-recovery state and reduced it to 3 lines." },
-  { project: "Apache Gravitino", language: "Java", note: "Apache Software Foundation", pr: "#14863", href: "https://github.com/apache/gravitino/pull/14863", status: "Merged", detail: "Stopped a file-system error message from exposing catalog configuration and plaintext credentials." },
-  { project: "NUnit", language: "C#", note: ".NET test framework", pr: "#5581", href: "https://github.com/nunit/nunit/pull/5581", status: "Merged", detail: "Fixed a [CancelAfter] race that could crash the test host." },
-  { project: "sudo-rs", language: "Rust", note: "Memory-safe sudo", pr: "#1722", href: "https://github.com/trifectatechfoundation/sudo-rs/pull/1722", status: "Merged", detail: "Added a CI job that lints FreeBSD-only code missed by the Linux checks." },
+  {
+    project: "Jaeger",
+    language: "Go",
+    note: "CNCF graduated · 23k stars",
+    pr: "#10168",
+    href: "https://github.com/jaegertracing/jaeger/pull/10168",
+    issue: "https://github.com/jaegertracing/jaeger/issues/10146",
+    status: "Merged",
+    when: "Merged Nov 2026",
+    detail: "Fixed the Badger dependency graph silently counting only the newest 100 traces in a window.",
+    headline: "How I found the traces Jaeger's dependency graph was quietly ignoring",
+    story: {
+      problem:
+        "Jaeger draws a graph of which services call which. With the Badger storage backend, that graph only counted the newest 100 traces in a time window, so call counts came out too low and links between services could disappear, with no error to show anything was wrong.",
+      fix: "I traced it to the dependency store (dependencystore/storage.go) and changed it so every trace in the window is counted, then added a regression test that writes 150 traces and checks that all of them are counted.",
+      result: "Approved and merged by the maintainers.",
+    },
+  },
+  {
+    project: "OpenSSL",
+    language: "C",
+    note: "31k stars",
+    pr: "#33632",
+    href: "https://github.com/openssl/openssl/pull/33632",
+    issue: "https://github.com/openssl/openssl/issues/33494",
+    status: "Approved",
+    when: "Approved, waiting for a second committer",
+    detail: "Fixed ASN1_item_print() cutting off its output at every ENUMERATED field, a bug present since 2015.",
+    headline: "How I fixed a bug that had been in every OpenSSL release since 2015",
+    story: {
+      problem:
+        "ASN1_item_print() stopped printing at the first ENUMERATED field, half-way through a line, with no error and exit code 0. A 2015 refactor made ASN1_INTEGER_to_BN() reject anything that isn't an INTEGER, but the printer still sent ENUMERATED values through it, and the failure was ignored.",
+      fix: "I reproduced it from a five-byte OCSP response, followed the value down through crypto/asn1/tasn_prn.c, and switched ENUMERATED values to i2s_ASN1_ENUMERATED(): four lines of C plus a regression test.",
+      result: "Approved by an OpenSSL committer and labelled for backport to 3.5, 4.0 and 4.1.",
+    },
+    writeup: "https://rimazsaththar.hashnode.dev/the-openssl-bug-that-hid-for-11-years-behind-an-ignored-return-value",
+  },
+  {
+    project: "Sorbet",
+    language: "C++",
+    note: "Stripe's Ruby type checker",
+    pr: "#10907",
+    href: "https://github.com/sorbet/sorbet/pull/10907",
+    issue: "https://github.com/sorbet/sorbet/issues/10892",
+    status: "Merged",
+    when: "Merged Nov 2026",
+    detail: "Traced a fuzzer-found parser segfault to stale error-recovery state and reduced it to 3 lines.",
+    headline: "How I shrank a fuzzer crash in Stripe's type checker to three lines",
+    story: {
+      problem:
+        "A fuzzer found input that made Sorbet's parser segfault: the numbered parameter _1 used after a block with a mismatched closing token.",
+      fix: "I traced the crash to error recovery in parser/Builder.cc leaving the allowNumparams flag set, minimized the fuzzer input to 3 lines, fixed the recovery path and added two regression tests.",
+      result: "Merged by the maintainers.",
+    },
+  },
+  {
+    project: "Apache Gravitino",
+    language: "Java",
+    note: "Apache Software Foundation · 3.3k stars",
+    pr: "#14863",
+    href: "https://github.com/apache/gravitino/pull/14863",
+    issue: "https://github.com/apache/gravitino/issues/14861",
+    status: "Merged",
+    when: "Merged Nov 2026",
+    detail: "Stopped a file-system error message from exposing catalog configuration and plaintext credentials.",
+    headline: "How I stopped an error message from leaking credentials",
+    story: {
+      problem:
+        "When a Fileset file system failed, Gravitino's error message included the catalog's configuration, which can contain plaintext credentials such as access keys.",
+      fix: "I changed the error so it no longer includes the configuration, and added a regression test that fails if those values ever appear in the message again.",
+      result: "Merged by the maintainers.",
+    },
+  },
+  {
+    project: "NUnit",
+    language: "C#",
+    note: ".NET test framework · 2.6k stars",
+    pr: "#5581",
+    href: "https://github.com/nunit/nunit/pull/5581",
+    issue: "https://github.com/nunit/nunit/issues/5577",
+    status: "Merged",
+    when: "Merged Nov 2026",
+    detail: "Fixed a [CancelAfter] race that could crash the test host.",
+    headline: "How I fixed a race that could crash the whole test run",
+    story: {
+      problem:
+        "If a [CancelAfter] timeout fired at the same moment a test finished, the timer callback could run against a test that had already completed and crash the test host.",
+      fix: "In CancelAfterCommand.cs the timer callback's registration is now disposed first, which waits for a callback that is already running, and I added a deterministic regression test that hits the race every time.",
+      result: "Approved by two maintainers and merged.",
+    },
+  },
+  {
+    project: "sudo-rs",
+    language: "Rust",
+    note: "Memory-safe sudo, shipped in Ubuntu · 4.5k stars",
+    pr: "#1722",
+    href: "https://github.com/trifectatechfoundation/sudo-rs/pull/1722",
+    issue: "https://github.com/trifectatechfoundation/sudo-rs/issues/1719",
+    status: "Merged",
+    when: "Merged Nov 2026",
+    detail: "Added a CI job that lints FreeBSD-only code missed by the Linux checks.",
+    headline: "How I got CI to check code it was never compiling",
+    story: {
+      problem:
+        "sudo-rs has code that only builds on FreeBSD, but its lint step ran on Linux, so clippy never looked at that code.",
+      fix: "I added a CI job (in freebsd.yaml) that runs clippy for the FreeBSD target on the Linux runner, and showed that it catches a lint the Linux step misses.",
+      result: "Merged by the maintainers. FreeBSD-only code is now checked on every pull request.",
+    },
+  },
 ];
 
 export const writing = [
@@ -551,12 +654,14 @@ export const about = {
   bio: [
     "I'm a Computer Science undergraduate at the University of Westminster (IIT) and the co-founder and tech lead of QuickBrix, a construction-materials marketplace.",
     "Most of my work lives on the server: Java and Spring Boot, Go, Python, PostgreSQL, Redis and Kafka. I like problems where correctness is easy to get wrong, so I measure everything and write the tests that prove it.",
+    "I also contribute to open-source software: fixes merged in Jaeger, Sorbet, Apache Gravitino, NUnit and sudo-rs, and an approved fix for a bug OpenSSL had carried since 2015.",
     "For almost four years I also tested other people's software for a living, which taught me that the bug is usually in the part everyone assumed was fine.",
   ],
   education: [
     { title: "BSc (Hons) Computer Science", org: "University of Westminster · IIT", period: "Sep 2024 – May 2028" },
     { title: "Foundation in ICT, Distinction", org: "Informatics Institute of Technology", period: "Jan 2024 – Aug 2024" },
     { title: "Diploma in General IT, Distinction", org: "ESOFT", period: "Aug 2022 – Jul 2023" },
+    { title: "G.C.E. Ordinary Level, 7 A's", org: "IKRA International College", period: "Dec 2021" },
   ],
   recognition: [
     "VENTRA 2026: QuickBrix shortlisted by SLT for an investment opportunity",
@@ -564,11 +669,12 @@ export const about = {
     "CodeSprint 11: Clovio selected as a finalist",
   ],
   toolbox: {
-    Languages: ["Java", "Go", "Python", "TypeScript", "Dart", "SQL"],
-    Backend: ["Spring Boot", "FastAPI", "Express", "Kafka", "REST", "WebSocket"],
-    Data: ["PostgreSQL", "PostGIS", "Redis", "SQLite", "Flyway"],
-    "Cloud & DevOps": ["AWS", "Cloudflare", "Docker", "GitHub Actions", "nginx"],
-    Testing: ["JUnit 5", "Testcontainers", "pytest", "k6", "Vitest"],
+    Languages: ["Java", "Go", "Python", "TypeScript", "JavaScript", "Dart", "SQL", "HTML", "CSS"],
+    Backend: ["Spring Boot", "Spring Security", "FastAPI", "Django REST", "Node.js", "Express", "REST", "WebSocket", "Apache Kafka"],
+    Databases: ["PostgreSQL", "PostGIS", "Redis", "SQLite", "Supabase", "Neon", "Flyway"],
+    "Frontend & Mobile": ["React", "Flutter", "Angular", "Tailwind CSS"],
+    Testing: ["JUnit 5", "Testcontainers", "pytest", "Vitest", "k6", "Postman", "Charles Proxy"],
+    "Cloud & DevOps": ["AWS (EC2, S3, Elastic Beanstalk)", "Oracle Cloud", "Cloudflare (R2, Tunnel)", "Docker", "GitHub Actions", "nginx", "Render", "Firebase"],
   },
 } as const;
 
