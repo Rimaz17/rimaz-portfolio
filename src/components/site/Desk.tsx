@@ -1,15 +1,19 @@
 "use client"
 
-import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react"
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
 import { useLenis } from "lenis/react"
+import { ArrowUpRight } from "lucide-react"
 import GlassFolder, { type FolderFile, type GlassFolderProps } from "@/components/ui/glass-folder-cards"
 import { GlassDialog } from "@/components/site/GlassDialog"
 import { about, experience, openSource, projects, writing } from "@/content/site"
 import { cn } from "@/lib/utils"
 
-type Note = { kind: "experience"; id: (typeof experience)[number]["id"] } | { kind: "about"; id: AboutNote }
 type AboutNote = "bio" | "education" | "recognition" | "toolbox"
+type Note =
+  | { kind: "experience"; id: (typeof experience)[number]["id"] }
+  | { kind: "oss"; index: number }
+  | { kind: "about"; id: AboutNote }
 
 const FOLDER_MAX = 340
 
@@ -27,16 +31,35 @@ function useFolderWidth() {
   )
 }
 
+/**
+ * The folder shows its last file in front, nearest the glass. Lists here are
+ * written first-to-last, so they are reversed on the way in and indexes are
+ * mapped back on the way out.
+ */
+function frontFirst<T>(items: readonly T[]) {
+  return [...items].reverse()
+}
+const fromFront = (index: number, count: number) => count - 1 - index
+
 type FolderSpec = Omit<GlassFolderProps, "files" | "onFileSelect"> & {
   key: string
   files: FolderFile[]
+  /** What a tap on a file does, said in the hint under the open folder. */
+  hint: string
   onSelect: (index: number) => void
 }
 
+const ABOUT_NOTES: { id: AboutNote; name: string; meta: string }[] = [
+  { id: "bio", name: "About me", meta: "Bio" },
+  { id: "education", name: "Education", meta: `${about.education.length} entries` },
+  { id: "recognition", name: "Recognition", meta: "2026" },
+  { id: "toolbox", name: "Toolbox", meta: "Skills" },
+]
+
 /**
  * The desk: one glass folder per part of the portfolio. Opening a folder fans
- * out its files; a project file opens its page, a note opens in Quick Look,
- * and open-source and writing files go straight to the source.
+ * out its files, first file in front. A project file opens its page, writing
+ * opens the article, and everything else opens in Quick Look.
  */
 export function Desk() {
   const router = useRouter()
@@ -44,18 +67,34 @@ export function Desk() {
   const width = useFolderWidth()
   const [note, setNote] = useState<Note | null>(null)
   const [openKey, setOpenKey] = useState<string | null>(null)
-
-  const featured = projects.filter((p) => p.featured)
-  const side = projects.filter((p) => !p.featured)
+  const [leanKey, setLeanKey] = useState<string | null>(null)
+  const cells = useRef(new Map<string, HTMLDivElement>())
 
   useEffect(() => {
     projects.forEach((p) => router.prefetch(`/projects/${p.slug}`))
   }, [router])
 
-  const toIndex = () => lenis?.scrollTo("#projects", { offset: -24 })
+  // Touch screens have no hover, so the folder in the middle of the screen
+  // leans toward you instead.
+  useEffect(() => {
+    if (!window.matchMedia("(hover: none)").matches) return
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const key = (e.target as HTMLElement).dataset.folder ?? null
+          if (e.isIntersecting) setLeanKey(key)
+          else setLeanKey((k) => (k === key ? null : k))
+        }
+      },
+      { rootMargin: "-42% 0px -42% 0px" },
+    )
+    cells.current.forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [])
 
-  const folders = useMemo<FolderSpec[]>(
-    () => [
+  const folders = useMemo<FolderSpec[]>(() => {
+    const toIndex = () => lenis?.scrollTo("#projects", { offset: -24 })
+    return [
       {
         key: "projects",
         label: "Projects",
@@ -64,11 +103,12 @@ export function Desk() {
         seed: 11,
         labelPlacement: "top-right",
         action: "more",
-        maxVisible: 5,
-        openStack: 36,
-        menu: [{ label: "See all nine projects", onSelect: toIndex }],
-        files: featured.map((p) => ({ name: p.name, meta: p.kind, image: p.cover.image, art: p.cover.art })),
-        onSelect: (i) => router.push(`/projects/${featured[i].slug}`),
+        maxVisible: projects.length,
+        openStack: 30,
+        menu: [{ label: "See the full project list", onSelect: toIndex }],
+        hint: "a card to see the project",
+        files: frontFirst(projects).map((p) => ({ name: p.name, meta: p.kind, image: p.cover.image, art: p.cover.art })),
+        onSelect: (i) => router.push(`/projects/${projects[fromFront(i, projects.length)].slug}`),
       },
       {
         key: "experience",
@@ -76,9 +116,10 @@ export function Desk() {
         tone: "light",
         art: "aurora",
         seed: 3,
-        action: "none",
-        files: experience.map((e) => ({ name: e.id === "qa" ? "Freelance QA" : e.org, meta: e.period })),
-        onSelect: (i) => setNote({ kind: "experience", id: experience[i].id }),
+        action: "open",
+        hint: "a card for the details",
+        files: frontFirst(experience).map((e) => ({ name: e.id === "qa" ? "Freelance QA" : e.org, meta: e.period })),
+        onSelect: (i) => setNote({ kind: "experience", id: experience[fromFront(i, experience.length)].id }),
       },
       {
         key: "open-source",
@@ -87,23 +128,13 @@ export function Desk() {
         art: "verdant",
         seed: 7,
         labelPlacement: "top-right",
-        action: "none",
-        maxVisible: 6,
+        action: "open",
+        maxVisible: openSource.length,
         openStack: 34,
         meta: `${openSource.filter((c) => c.status === "Merged").length} merged · 1 approved`,
-        files: openSource.map((c) => ({ name: `${c.project} ${c.pr}`, meta: `${c.language} · ${c.status}`, href: c.href })),
-        onSelect: () => {},
-      },
-      {
-        key: "side-projects",
-        label: "More projects",
-        tone: "light",
-        art: "glacier",
-        seed: 5,
-        action: "more",
-        menu: [{ label: "See all nine projects", onSelect: toIndex }],
-        files: side.map((p) => ({ name: p.name, meta: p.kind, image: p.cover.image, art: p.cover.art })),
-        onSelect: (i) => router.push(`/projects/${side[i].slug}`),
+        hint: "a card for the story behind the fix",
+        files: frontFirst(openSource).map((c) => ({ name: `${c.project} ${c.pr}`, meta: `${c.language} · ${c.status}` })),
+        onSelect: (i) => setNote({ kind: "oss", index: fromFront(i, openSource.length) }),
       },
       {
         key: "writing",
@@ -112,9 +143,10 @@ export function Desk() {
         art: "dusk",
         seed: 9,
         labelPlacement: "top-left",
-        action: "none",
+        action: "open",
         meta: `${writing.length} articles`,
-        files: writing.map((a) => ({ name: a.short, meta: a.read, href: a.href })),
+        hint: "a card to read the article",
+        files: frontFirst(writing).map((a) => ({ name: a.short, meta: a.read, href: a.href })),
         onSelect: () => {},
       },
       {
@@ -123,43 +155,68 @@ export function Desk() {
         tone: "light",
         art: "none",
         labelPlacement: "top-left",
-        action: "none",
-        files: [
-          { name: "About me", meta: "Bio" },
-          { name: "Education", meta: "3 entries" },
-          { name: "Recognition", meta: "2026" },
-          { name: "Toolbox", meta: "Skills" },
-        ],
-        onSelect: (i) => setNote({ kind: "about", id: (["bio", "education", "recognition", "toolbox"] as const)[i] }),
+        action: "open",
+        hint: "a card to read it",
+        files: frontFirst(ABOUT_NOTES).map((n) => ({ name: n.name, meta: n.meta })),
+        onSelect: (i) => setNote({ kind: "about", id: ABOUT_NOTES[fromFront(i, ABOUT_NOTES.length)].id }),
       },
-    ],
-    // The folder list is static; only the navigation helpers change identity.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [router, lenis],
-  )
+    ]
+  }, [router, lenis])
 
   return (
-    <section id="desk" aria-label="Desk" className="relative">
-      <div className="mx-auto grid max-w-[1180px] grid-cols-1 items-end justify-items-center gap-x-14 gap-y-24 px-6 pb-10 pt-28 md:grid-cols-2 xl:grid-cols-3">
-        {folders.map(({ key, files, onSelect, ...folder }, i) => (
-          <div key={key} className={cn("relative", openKey === key && "z-20")}>
+    <section id="desk" aria-label="Desk" className="relative scroll-mt-8">
+      <div className="mx-auto flex max-w-[1180px] flex-wrap items-end justify-center gap-x-14 gap-y-28 px-6 pb-16 pt-48">
+        {folders.map(({ key, files, onSelect, hint, ...folder }, i) => (
+          <div
+            key={key}
+            data-folder={key}
+            ref={(el) => {
+              if (el) cells.current.set(key, el)
+              else cells.current.delete(key)
+            }}
+            className={cn("relative", openKey === key && "z-20")}
+          >
             <GlassFolder
               {...folder}
               files={files}
               width={width}
+              lean={leanKey === key}
               appearDelay={(i % 3) * 140}
               onOpenChange={(open) => setOpenKey(open ? key : (k) => (k === key ? null : k))}
               onFileSelect={(_, index) => onSelect(index)}
             />
+            {openKey === key ? (
+              <p
+                role="status"
+                className="glass pointer-events-none absolute left-1/2 top-full mt-5 -translate-x-1/2 animate-in fade-in slide-in-from-top-1 whitespace-nowrap rounded-full px-4 py-2 text-[13px] text-foreground/80 duration-500"
+              >
+                <span className="[@media(hover:none)]:hidden">Click</span>
+                <span className="hidden [@media(hover:none)]:inline">Tap</span> {hint}
+              </p>
+            ) : null}
           </div>
         ))}
       </div>
       <p className="pb-6 text-center font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
-        Hover to lean · Click to open · Pick a file
+        <span className="[@media(hover:none)]:hidden">Hover to lean · Click to open · Pick a card</span>
+        <span className="hidden [@media(hover:none)]:inline">Tap a folder to open it · Pick a card</span>
       </p>
 
       <QuickLook note={note} onClose={() => setNote(null)} />
     </section>
+  )
+}
+
+function Bullets({ items }: { items: readonly string[] }) {
+  return (
+    <ul className="mt-5 space-y-3">
+      {items.map((p) => (
+        <li key={p} className="flex gap-3 leading-relaxed">
+          <span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-foreground/40" aria-hidden />
+          {p}
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -181,14 +238,49 @@ function QuickLook({ note, onClose }: { note: Note | null; onClose: () => void }
         </p>
         <h2 className="mt-3 text-2xl font-semibold tracking-tight">{e.role}</h2>
         <p className="mt-2 text-muted-foreground">{e.summary}</p>
-        <ul className="mt-6 space-y-3">
-          {e.points.map((p) => (
-            <li key={p} className="flex gap-3 leading-relaxed">
-              <span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-foreground/40" aria-hidden />
-              {p}
-            </li>
+        <Bullets items={e.points} />
+      </>
+    )
+  } else if (shown?.kind === "oss") {
+    const c = openSource[shown.index]
+    title = c.headline
+    body = (
+      <>
+        <p className="font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground">
+          {c.project} · {c.language} · {c.when}
+        </p>
+        <h2 className="mt-3 text-2xl font-semibold leading-snug tracking-tight">{c.headline}</h2>
+        <p className="mt-2 text-sm text-muted-foreground">{c.note}</p>
+        <dl className="mt-6 space-y-5">
+          {(
+            [
+              ["The problem", c.story.problem],
+              ["What I did", c.story.fix],
+              ["Where it landed", c.story.result],
+            ] as const
+          ).map(([label, text]) => (
+            <div key={label}>
+              <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">{label}</dt>
+              <dd className="mt-1.5 leading-relaxed">{text}</dd>
+            </div>
           ))}
-        </ul>
+        </dl>
+        <div className="mt-7 flex flex-wrap gap-2.5">
+          <a href={c.href} target="_blank" rel="noopener noreferrer" className="key-dark !h-10 !text-[13px]">
+            Pull request {c.pr}
+            <ArrowUpRight className="size-3.5 opacity-70" aria-hidden />
+          </a>
+          <a href={c.issue} target="_blank" rel="noopener noreferrer" className="key-milk !h-10 !text-[13px]">
+            The issue
+            <ArrowUpRight className="size-3.5 opacity-60" aria-hidden />
+          </a>
+          {c.writeup ? (
+            <a href={c.writeup} target="_blank" rel="noopener noreferrer" className="key-milk !h-10 !text-[13px]">
+              Read the write-up
+              <ArrowUpRight className="size-3.5 opacity-60" aria-hidden />
+            </a>
+          ) : null}
+        </div>
       </>
     )
   } else if (shown?.kind === "about") {
@@ -226,14 +318,7 @@ function QuickLook({ note, onClose }: { note: Note | null; onClose: () => void }
       body = (
         <>
           <h2 className="text-2xl font-semibold tracking-tight">Recognition</h2>
-          <ul className="mt-5 space-y-3">
-            {about.recognition.map((r) => (
-              <li key={r} className="flex gap-3 leading-relaxed">
-                <span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-foreground/40" aria-hidden />
-                {r}
-              </li>
-            ))}
-          </ul>
+          <Bullets items={about.recognition} />
         </>
       )
     } else {
