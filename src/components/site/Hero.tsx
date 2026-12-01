@@ -36,7 +36,7 @@ export function Hero() {
   return (
     <section
       ref={ref}
-      className="mx-auto flex min-h-[calc(100svh-3rem)] max-w-4xl flex-col items-center justify-center px-6 pb-36 pt-20 text-center sm:pb-40"
+      className="mx-auto flex max-w-4xl flex-col items-center px-6 pb-4 pt-24 text-center sm:pt-32"
     >
       <p data-hero className="glass inline-flex items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-4 text-[13px] text-muted-foreground">
         <span className="key-dark !h-7 !rounded-full !px-2.5 font-mono !text-[11px] tracking-wider">RS</span>
@@ -46,12 +46,12 @@ export function Hero() {
       <h1 data-hero className="mt-8 text-5xl font-semibold tracking-[-0.035em] sm:text-7xl">
         {person.name}
       </h1>
-      <p data-hero className="mt-5 flex max-w-3xl flex-wrap items-center justify-center gap-x-3 gap-y-1 text-base text-muted-foreground sm:text-lg">
+      {/* One line with separators on wide screens; stacked lines below that,
+          so a separator never starts a wrapped line. */}
+      <p data-hero className="mt-5 flex flex-col items-center gap-1 text-base text-muted-foreground sm:text-lg xl:flex-row xl:gap-3">
         {headline.map((part, i) => (
-          <span key={part} className="inline-flex items-center gap-3">
-            {i > 0 ? (
-              <span className="hidden h-4 w-px bg-foreground/20 sm:inline-block" aria-hidden />
-            ) : null}
+          <span key={part} className="inline-flex items-center gap-3 xl:whitespace-nowrap">
+            {i > 0 ? <span className="hidden h-4 w-[1.5px] rounded-full bg-foreground/45 xl:inline-block" aria-hidden /> : null}
             <span>{part}</span>
           </span>
         ))}
@@ -77,6 +77,7 @@ export function Hero() {
 
       <a
         data-hero
+        data-scroll-cue
         href="#desk"
         onClick={(e) => {
           if (!lenis) return

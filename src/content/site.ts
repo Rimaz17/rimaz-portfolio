@@ -9,7 +9,7 @@ export type Link = { label: string; href: string };
 export const person = {
   name: "Rimaz Saththar",
   role: "Backend & Distributed Systems",
-  headline: "Co-Founder @QuickBrix | Backend & Distributed Systems | Open-source contributor (OpenSSL, Jaeger, Sorbet)",
+  headline: "Co-founder of QuickBrix | Backend & Distributed Systems | Open-source contributor (OpenSSL, Jaeger, Sorbet)",
   intro:
     "I build backend systems that stay correct under load: rate limiters that hold across instances, event pipelines that don't drop reports, and ordering systems that never sell the same job twice.",
   status: "CS undergraduate · Co-founder of QuickBrix",
@@ -81,7 +81,7 @@ export const projects: Project[] = [
       "Privacy from the start: personal identifiers dropped at ingestion and locations rounded to ~100 m, across 4 user roles with district access checked in every query.",
       "22 architecture decision records documenting the trade-offs.",
     ],
-    stack: ["Java 17", "Spring Boot", "Apache Kafka", "PostgreSQL · PostGIS", "Redis", "Python", "scikit-learn", "React", "TypeScript", "Leaflet", "WebSocket", "Docker"],
+    stack: ["Java 17", "Spring Boot", "Apache Kafka", "PostgreSQL · PostGIS", "Flyway", "Redis", "Python", "pandas", "scikit-learn", "React", "TypeScript", "Leaflet · OpenStreetMap", "WebSocket", "nginx", "Docker", "GitHub Actions"],
     links: [{ label: "Source on GitHub", href: "https://github.com/Rimaz17/sentinel" }],
     video: { src: S("sentinel", "demo.mp4"), poster: S("sentinel", "demo-poster.webp"), captions: S("sentinel", "demo.en.vtt"), duration: "4 min" },
     shots: [
@@ -162,7 +162,7 @@ export const projects: Project[] = [
       "An on-device SQLite cache so the app works offline.",
       "Documents move between phone and Cloudflare R2 through short-lived signed URLs, so the app holds no secrets.",
     ],
-    stack: ["Flutter", "Dart", "Spring Boot 4", "Spring Security · JWT", "PostgreSQL", "Flyway", "SQLite", "Cloudflare R2", "Firebase Cloud Messaging", "Gemini", "Groq", "Docker", "Render"],
+    stack: ["Flutter", "Dart", "Spring Boot 4", "Spring Security · JWT", "PostgreSQL (Neon)", "Flyway", "SQLite", "Cloudflare R2", "Firebase Cloud Messaging", "Gemini", "Groq", "Docker", "Render", "GitHub Actions"],
     links: [
       { label: "Source on GitHub", href: "https://github.com/Rimaz17/drivon" },
       { label: "Download the APK", href: "https://github.com/Rimaz17/drivon/releases/latest/download/drivon.apk" },
@@ -207,7 +207,7 @@ export const projects: Project[] = [
       "Profile pictures stored in Amazon S3.",
       "A GitHub Actions pipeline that ships Docker images to AWS Elastic Beanstalk.",
     ],
-    stack: ["Java 17", "Spring Boot 3", "Spring Security · JWT", "React", "Angular", "PostgreSQL", "Flyway", "Amazon S3", "Elastic Beanstalk", "Docker"],
+    stack: ["Java 17", "Spring Boot 3", "Spring Security · JWT", "React", "Angular", "PostgreSQL", "Flyway", "Amazon S3", "AWS Elastic Beanstalk", "Docker", "GitHub Actions"],
     links: [{ label: "Source on GitHub", href: "https://github.com/Rimaz17/clientele" }],
     shots: [
       { src: S("clientele", "dashboard.webp"), alt: "Clientele dashboard with stat cards and charts", caption: "Dashboard: stat cards, monthly sign-ups, gender split and age distribution.", width: 1600, height: 1189 },
@@ -245,7 +245,7 @@ export const projects: Project[] = [
       "A Gini-coefficient fairness score that shows how evenly work is spread.",
       "CI/CD to Railway for the API and Vercel for the frontend.",
     ],
-    stack: ["FastAPI", "SQLAlchemy", "Alembic", "PostgreSQL", "React", "TypeScript", "Tailwind CSS", "Groq · Llama 3.3", "DeepSeek", "JWT", "Railway", "Vercel"],
+    stack: ["FastAPI", "SQLAlchemy", "Alembic", "PostgreSQL", "React", "TypeScript", "Tailwind CSS", "Groq · Llama 3.3", "DeepSeek", "JWT", "Railway", "Vercel", "GitHub Actions"],
     links: [
       { label: "Live site", href: "https://www.clovio.app/" },
       { label: "Source on GitHub", href: "https://github.com/SDGP-Clovio/clovio-platform" },
