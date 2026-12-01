@@ -36,19 +36,19 @@ export function Hero() {
   return (
     <section
       ref={ref}
-      className="mx-auto flex max-w-4xl flex-col items-center px-6 pb-4 pt-24 text-center sm:pt-32"
+      className="mx-auto flex max-w-4xl flex-col items-center px-6 pb-4 pt-12 text-center sm:pt-32"
     >
       <p data-hero className="glass inline-flex items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-4 text-[13px] text-muted-foreground">
         <span className="key-dark !h-7 !rounded-full !px-2.5 font-mono !text-[11px] tracking-wider">RS</span>
         {person.status}
       </p>
 
-      <h1 data-hero className="mt-8 text-5xl font-semibold tracking-[-0.035em] sm:text-7xl">
+      <h1 data-hero className="mt-6 text-5xl font-semibold tracking-[-0.035em] sm:mt-8 sm:text-7xl">
         {person.name}
       </h1>
       {/* One line with separators on wide screens; stacked lines below that,
           so a separator never starts a wrapped line. */}
-      <p data-hero className="mt-5 flex flex-col items-center gap-1 text-base text-muted-foreground sm:text-lg xl:flex-row xl:gap-3">
+      <p data-hero className="mt-4 flex flex-col items-center gap-0.5 text-[15px] text-muted-foreground sm:mt-5 sm:gap-1 sm:text-lg xl:flex-row xl:gap-3">
         {headline.map((part, i) => (
           <span key={part} className="inline-flex items-center gap-3 xl:whitespace-nowrap">
             {i > 0 ? <span className="hidden h-4 w-[1.5px] rounded-full bg-foreground/45 xl:inline-block" aria-hidden /> : null}
@@ -56,11 +56,11 @@ export function Hero() {
           </span>
         ))}
       </p>
-      <p data-hero className="mt-6 max-w-[56ch] leading-relaxed text-foreground/80">
+      <p data-hero className="mt-5 max-w-[56ch] text-[15px] leading-relaxed text-foreground/80 sm:mt-6 sm:text-base">
         {person.intro}
       </p>
 
-      <div data-hero className="mt-9 flex flex-wrap justify-center gap-3">
+      <div data-hero className="mt-7 flex flex-wrap justify-center gap-2 sm:mt-9 sm:gap-3 max-sm:[&>a]:!h-10 max-sm:[&>a]:!px-3.5 max-sm:[&>a]:!text-[13px]">
         <a href={`mailto:${person.email}`} className="key-dark">
           <Mail className="size-4" aria-hidden />
           Email me
@@ -84,7 +84,7 @@ export function Hero() {
           e.preventDefault()
           lenis.scrollTo("#desk", { offset: -32 })
         }}
-        className="group mt-14 flex flex-col items-center gap-2 text-[13px] text-muted-foreground transition-colors hover:text-foreground"
+        className="group mt-8 flex flex-col items-center gap-2 text-[13px] text-muted-foreground transition-colors hover:text-foreground sm:mt-14"
       >
         <span>Scroll to open the desk</span>
         <span className="glass grid size-9 place-items-center rounded-full">
