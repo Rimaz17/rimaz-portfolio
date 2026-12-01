@@ -22,11 +22,13 @@ function subscribe(onChange: () => void) {
   return () => window.removeEventListener("resize", onChange)
 }
 
-/** Folders are 340px wide, or narrower on phones so they never overflow. */
+const FOLDER_PHONE = 290
+
+/** Folders are 340px wide on tablets and up, and a little smaller on phones. */
 function useFolderWidth() {
   return useSyncExternalStore(
     subscribe,
-    () => Math.min(FOLDER_MAX, Math.max(260, window.innerWidth - 48)),
+    () => (window.innerWidth >= 640 ? FOLDER_MAX : Math.min(FOLDER_PHONE, Math.max(250, window.innerWidth - 64))),
     () => FOLDER_MAX,
   )
 }
