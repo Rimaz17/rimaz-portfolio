@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { flushSync } from "react-dom"
 
 /**
  * Glass Folder Cards — a folder you can actually use, drawn as an object.
@@ -607,7 +608,7 @@ export default function GlassFolder({
     return () => cancelAnimationFrame(id)
   }, [])
 
-  // ---- entrance: assemble on screen, and again after scrolling back up -----
+  // ---- entrance: builds on the way down, never animates on the way up -----
   React.useEffect(() => {
     if (!appear) return
     const el = rootRef.current
@@ -620,70 +621,98 @@ export default function GlassFolder({
       window.clearTimeout(t)
       t = window.setTimeout(() => setEntered(true), appearDelay)
     }
+    // Take the folder apart with no animation, so the only motion anyone sees
+    // is the folder building itself.
+    let raf = 0
+    const setInstantly = (next: boolean) => {
+      window.clearTimeout(t)
+      el.setAttribute("data-instant", "")
+      flushSync(() => setEntered(next))
+      void el.offsetWidth // apply the new styles while transitions are off
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => el.removeAttribute("data-instant"))
+    }
+    const reset = () => setInstantly(false)
     // First appearance: as soon as a quarter of the folder is visible, which is
     // what a fresh page load shows.
+    // Scroll direction, so only a real scroll counts: opening a folder adds room
+    // above it and moves it down the screen, which must not take it apart.
+    let lastY = window.scrollY
+    let scrollingUp = false
     const first = new IntersectionObserver(
       (list) => {
-        if (!list[list.length - 1].isIntersecting) return
+        const e = list[list.length - 1]
+        if (!e.isIntersecting) return
         first.disconnect()
-        enter()
+        // Arriving from above on a scroll up (a reload part-way down the page)
+        // shows it already built.
+        if (scrollingUp && e.boundingClientRect.top < 0) setInstantly(true)
+        else enter()
       },
       { threshold: 0.25 },
     )
-    // After that, a line 70% of the way down the screen decides. Scrolling back
-    // up until the folder sits below the line takes it apart, even while its top
-    // still peeks in under the hero, and scrolling down past the line rebuilds
-    // it. Leaving off the top of the screen keeps it built.
-    // Only a real scroll up counts: opening a folder adds room above it and moves
-    // it down the screen, which must not take it apart.
-    let lastY = window.scrollY
-    let scrollingUp = false
-    let primed = false
+    // Building: scrolling down until the folder crosses a line 70% of the way
+    // down the screen. The observer reports once on start; that is not a scroll.
+    let primedLine = false
     const line = new IntersectionObserver(
       (list) => {
-        const e = list[list.length - 1]
-        if (!primed) {
-          // The observer reports once on start; that is not a scroll.
-          primed = true
+        if (!primedLine) {
+          primedLine = true
           return
         }
-        if (e.isIntersecting) {
+        if (list[list.length - 1].isIntersecting && !scrollingUp) {
           first.disconnect()
           enter()
-        } else if (e.boundingClientRect.top > 0 && scrollingUp && !openRef.current) {
-          window.clearTimeout(t)
-          setEntered(false)
         }
       },
       { rootMargin: "0px 0px -30% 0px", threshold: 0 },
     )
-    // On a tall screen the first row can sit above that line even at the very
-    // top of the page, so reaching the top takes every folder apart too, and
-    // the first scroll down rebuilds the ones already above the line.
+    // Coming apart: once a scroll up has carried the folder off the bottom of
+    // the screen, out of sight, ready to build again on the way back down.
+    // Leaving off the top of the screen keeps it built.
+    let primedOut = false
+    const out = new IntersectionObserver(
+      (list) => {
+        const e = list[list.length - 1]
+        if (!primedOut) {
+          primedOut = true
+          return
+        }
+        if (!e.isIntersecting && e.boundingClientRect.top > 0 && scrollingUp && !openRef.current) reset()
+      },
+      { threshold: 0 },
+    )
+    // The first row can still peek out under the hero at the very top of the
+    // page, so it never leaves the screen. Reaching the top takes it apart
+    // instead, and scrolling down past the line builds it again. A folder that
+    // sits above the line there (a tall screen) is part of the first view and
+    // stays built.
     let atTop = false
     const onScroll = () => {
       const y = window.scrollY
       if (y !== lastY) scrollingUp = y < lastY
       lastY = y
       if (y < 8) {
-        if (!atTop && !openRef.current && el.getBoundingClientRect().top > 0) {
+        if (!atTop && !openRef.current && el.getBoundingClientRect().top > window.innerHeight * 0.7) {
           atTop = true
-          window.clearTimeout(t)
-          setEntered(false)
+          reset()
         }
-      } else if (atTop) {
+      } else if (atTop && !scrollingUp) {
         atTop = false
         if (el.getBoundingClientRect().top < window.innerHeight * 0.7) enter()
       }
     }
     first.observe(el)
     line.observe(el)
+    out.observe(el)
     window.addEventListener("scroll", onScroll, { passive: true })
     return () => {
       first.disconnect()
       line.disconnect()
+      out.disconnect()
       window.removeEventListener("scroll", onScroll)
       window.clearTimeout(t)
+      cancelAnimationFrame(raf)
     }
   }, [appear, appearDelay])
 
@@ -1451,6 +1480,8 @@ canvas.gf-sheet-art[data-ready] { opacity: 1; filter: none; }
 .gf-root[data-entered] .gf-sheet { transition-delay: calc(var(--gf-depth) * 40ms), 0s, calc(.18s + var(--gf-depth) * 90ms), calc(.18s + var(--gf-depth) * 90ms); }
 .gf-root[data-entered] .gf-front { transition-delay: 0s, .42s, .42s; }
 .gf-key { transition: transform .35s var(--gf-spring), box-shadow .35s var(--gf-ease), opacity .6s var(--gf-ease) .7s, scale .7s var(--gf-spring) .7s; }
+/* Coming apart happens out of sight and all at once; only building animates. */
+.gf-root[data-instant], .gf-root[data-instant] *, .gf-root[data-instant] *::before, .gf-root[data-instant] *::after { transition: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .gf-root *, .gf-root *::before, .gf-root *::after {
