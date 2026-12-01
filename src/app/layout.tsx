@@ -5,21 +5,32 @@ import "./globals.css"
 import { SmoothScroll } from "@/components/site/SmoothScroll"
 import { SiteDock } from "@/components/site/SiteDock"
 import { person } from "@/content/site"
+import { siteDescription, siteTitle, siteUrl } from "@/content/seo"
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] })
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  // Vercel sets this to the production domain; locally it falls back to the dev server.
-  metadataBase: new URL(
-    process.env.VERCEL_PROJECT_PRODUCTION_URL
-      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-      : "http://localhost:3000",
-  ),
-  title: { default: `${person.name} · ${person.role}`, template: `%s · ${person.name}` },
-  description: person.intro,
-  authors: [{ name: person.name }],
-  openGraph: { title: person.name, description: person.intro, type: "website" },
+  metadataBase: new URL(siteUrl),
+  title: { default: siteTitle, template: `%s | ${person.name}` },
+  description: siteDescription,
+  applicationName: `${person.name} · Portfolio`,
+  authors: [{ name: person.name, url: siteUrl }],
+  creator: person.name,
+  keywords: [person.name, "Rimaz", "Saththar", "Rimaz Saththar portfolio", "backend engineer", "distributed systems", "QuickBrix", "open source", "OpenSSL", "Jaeger", "Sorbet"],
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "profile",
+    url: "/",
+    siteName: `${person.name} · Portfolio`,
+    title: siteTitle,
+    description: siteDescription,
+    locale: "en_US",
+    firstName: "Rimaz",
+    lastName: "Saththar",
+  },
+  twitter: { card: "summary_large_image", title: siteTitle, description: siteDescription },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
 }
 
 export const viewport: Viewport = {

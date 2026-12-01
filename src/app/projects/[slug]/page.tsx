@@ -18,9 +18,15 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
   const p = projectBySlug(slug)
   if (!p) return {}
   return {
-    title: p.name,
-    description: `${p.tagline}. ${p.summary}`,
-    openGraph: { title: `${p.name} · ${p.tagline}`, description: p.summary },
+    title: `${p.name}: ${p.tagline}`,
+    description: `${p.tagline}, built by Rimaz Saththar. ${p.summary}`,
+    alternates: { canonical: `/projects/${p.slug}` },
+    openGraph: {
+      type: "article",
+      url: `/projects/${p.slug}`,
+      title: `${p.name}: ${p.tagline}`,
+      description: p.summary,
+    },
   }
 }
 
