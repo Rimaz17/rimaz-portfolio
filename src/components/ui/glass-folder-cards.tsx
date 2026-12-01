@@ -1319,7 +1319,11 @@ canvas.gf-sheet-art[data-ready] { opacity: 1; filter: none; }
 }
 .gf-key--more[aria-expanded="true"] { transform: scale(.96); }
 .gf-key--open {
-  width: 76px;
+  width: 64px;
+  height: 38px;
+  right: 24px;
+  bottom: 24px;
+  border-radius: 12px;
   color: #111113;
   background: linear-gradient(180deg, rgba(255, 255, 255, .92) 0%, rgba(226, 226, 230, .82) 100%);
   -webkit-backdrop-filter: blur(10px);
@@ -1335,7 +1339,7 @@ canvas.gf-sheet-art[data-ready] { opacity: 1; filter: none; }
   background: linear-gradient(180deg, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, .06) 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 0 0 1px rgba(255, 255, 255, .1), 0 10px 18px -8px rgba(0, 0, 0, .6);
 }
-.gf-key-text { font-size: 14px; font-weight: 550; letter-spacing: -.005em; }
+.gf-key-text { font-size: 13px; font-weight: 550; letter-spacing: -.005em; }
 .gf-glyph { display: block; max-width: none; fill: none; stroke: currentColor; stroke-linecap: round; }
 .gf-glyph--plus { width: 26px; height: 26px; stroke-width: 1.6; animation: gf-turn .6s var(--gf-spring); }
 .gf-glyph--more { width: 30px; height: 12px; stroke-width: 1.7; }
