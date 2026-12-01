@@ -65,14 +65,22 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
           <p className="mt-6 max-w-[62ch] leading-relaxed text-foreground/80">{p.summary}</p>
         </div>
         <div className="glass rounded-[1.4rem] p-6">
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-4 text-sm">
-            <div>
-              <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">Year</dt>
-              <dd className="mt-1 font-medium">{p.year}</dd>
-            </div>
+          <dl className="space-y-5 text-sm">
             <div>
               <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">Role</dt>
               <dd className="mt-1 font-medium">{p.role}</dd>
+            </div>
+            <div>
+              <dt className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">Built with</dt>
+              <dd className="mt-2.5">
+                <ul className="flex flex-wrap gap-1.5">
+                  {p.stack.map((s) => (
+                    <li key={s} className="rounded-lg bg-black/[0.05] px-2.5 py-1 text-[13px]">
+                      {s}
+                    </li>
+                  ))}
+                </ul>
+              </dd>
             </div>
           </dl>
           <div className="mt-6 flex flex-wrap gap-2.5">
@@ -108,26 +116,14 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
       </Reveal>
 
       <Section title="What I built">
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-          <ul className="glass space-y-4 rounded-[1.4rem] p-6 sm:p-8">
-            {p.built.map((b) => (
-              <li key={b} className="flex gap-3 leading-relaxed">
-                <span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-foreground/40" aria-hidden />
-                {b}
-              </li>
-            ))}
-          </ul>
-          <div className="glass rounded-[1.4rem] p-6 sm:p-8">
-            <h3 className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">Built with</h3>
-            <ul className="mt-4 flex flex-wrap gap-2">
-              {p.stack.map((s) => (
-                <li key={s} className="rounded-lg bg-black/[0.05] px-2.5 py-1 text-sm">
-                  {s}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+        <ul className="glass space-y-4 rounded-[1.4rem] p-6 sm:p-8">
+          {p.built.map((b) => (
+            <li key={b} className="flex max-w-[80ch] gap-3 leading-relaxed">
+              <span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-foreground/40" aria-hidden />
+              {b}
+            </li>
+          ))}
+        </ul>
       </Section>
 
       {p.shots.length > 0 ? (
