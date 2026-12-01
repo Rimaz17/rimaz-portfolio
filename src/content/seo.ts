@@ -21,7 +21,6 @@ export function personJsonLd() {
         "@id": `${siteUrl}/#person`,
         name: person.name,
         url: siteUrl,
-        image: `${siteUrl}/rimaz-saththar.jpg`,
         jobTitle: "Backend & Distributed Systems Engineer",
         description: person.intro,
         worksFor: { "@type": "Organization", name: "QuickBrix" },
