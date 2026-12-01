@@ -31,6 +31,8 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image", title: siteTitle, description: siteDescription },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
+  // Google Search Console ownership check. Keep it, or the site stops being verified.
+  verification: { google: "Iknpj5nDMC76Zu-Oj0z-9XWI6rCF_LDuLVTZ-C0Asvo" },
 }
 
 export const viewport: Viewport = {
