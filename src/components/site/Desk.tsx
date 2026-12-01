@@ -68,7 +68,11 @@ export function Desk() {
   const [note, setNote] = useState<Note | null>(null)
   const [openKey, setOpenKey] = useState<string | null>(null)
   const [leanKey, setLeanKey] = useState<string | null>(null)
+  // Extra space above the desk, added only while an open folder's cards
+  // would otherwise rise into the hero.
+  const [room, setRoom] = useState(0)
   const cells = useRef(new Map<string, HTMLDivElement>())
+  const deskRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     projects.forEach((p) => router.prefetch(`/projects/${p.slug}`))
@@ -163,10 +167,33 @@ export function Desk() {
     ]
   }, [router, lenis])
 
+  /** How far an open folder's top card rises above it, less the space already there. */
+  const roomFor = (spec: FolderSpec, cell: HTMLDivElement | undefined) => {
+    const shown = Math.min(spec.files.length, spec.maxVisible ?? 4)
+    const k = width / 340
+    // In folder units: the top card sits (shown - 1) * stack above the front one,
+    // which starts 54 below the folder's top edge; 36px of air on top.
+    const rise = ((shown - 1) * (spec.openStack ?? 30) - 54) * k + 36
+    const cue = document.querySelector("[data-scroll-cue]")
+    const folder = cell?.querySelector(".gf-root")
+    if (rise <= 0 || !cue || !folder) return 0
+    // Measure the padding as it is right now (it may be mid-transition), so the
+    // gap is always the one the desk has without any extra room.
+    const padding = deskRef.current ? parseFloat(getComputedStyle(deskRef.current).paddingTop) : 48
+    const gap = folder.getBoundingClientRect().top - cue.getBoundingClientRect().bottom - (padding - 48)
+    return Math.max(0, Math.ceil(rise - gap))
+  }
+
   return (
     <section id="desk" aria-label="Desk" className="relative scroll-mt-8">
-      <div className="mx-auto flex max-w-[1180px] flex-wrap items-end justify-center gap-x-14 gap-y-28 px-6 pb-16 pt-48">
-        {folders.map(({ key, files, onSelect, hint, ...folder }, i) => (
+      <div
+        ref={deskRef}
+        className="mx-auto flex max-w-[1180px] flex-wrap items-end justify-center gap-x-14 gap-y-28 px-6 pb-16 motion-safe:transition-[padding] motion-safe:duration-700 motion-safe:ease-[cubic-bezier(.2,.8,.2,1)]"
+        style={{ paddingTop: 48 + room }}
+      >
+        {folders.map((spec, i) => {
+          const { key, files, onSelect, hint, ...folder } = spec
+          return (
           <div
             key={key}
             data-folder={key}
@@ -182,20 +209,24 @@ export function Desk() {
               width={width}
               lean={leanKey === key}
               appearDelay={(i % 3) * 140}
-              onOpenChange={(open) => setOpenKey(open ? key : (k) => (k === key ? null : k))}
+              onOpenChange={(open) => {
+                setOpenKey(open ? key : (k) => (k === key ? null : k))
+                setRoom(open ? roomFor(spec, cells.current.get(key)) : 0)
+              }}
               onFileSelect={(_, index) => onSelect(index)}
             />
             {openKey === key ? (
               <p
                 role="status"
-                className="glass pointer-events-none absolute left-1/2 top-full mt-5 -translate-x-1/2 animate-in fade-in slide-in-from-top-1 whitespace-nowrap rounded-full px-4 py-2 text-[13px] text-foreground/80 duration-500"
+                className="pointer-events-none absolute left-1/2 top-full mt-5 -translate-x-1/2 animate-in fade-in slide-in-from-top-1 whitespace-nowrap rounded-full bg-[#141416] px-4 py-2 text-[13px] font-medium text-white shadow-[0_12px_28px_-10px_rgb(0_0_0/0.55)] ring-1 ring-black/60 duration-500"
               >
                 <span className="[@media(hover:none)]:hidden">Click</span>
                 <span className="hidden [@media(hover:none)]:inline">Tap</span> {hint}
               </p>
             ) : null}
           </div>
-        ))}
+          )
+        })}
       </div>
       <p className="pb-6 text-center font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
         <span className="[@media(hover:none)]:hidden">Hover to lean · Click to open · Pick a card</span>
