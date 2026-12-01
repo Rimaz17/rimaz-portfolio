@@ -591,6 +591,11 @@ export default function GlassFolder({
   )
   const [menuOpen, setMenuOpen] = React.useState(false)
   const [entered, setEntered] = React.useState(!appear)
+  // Read by the entrance observers without re-creating them on every toggle.
+  const openRef = React.useRef(open)
+  React.useEffect(() => {
+    openRef.current = open
+  }, [open])
   const [dpr, setDpr] = React.useState(1)
 
   const k = width / W
@@ -602,7 +607,7 @@ export default function GlassFolder({
     return () => cancelAnimationFrame(id)
   }, [])
 
-  // ---- entrance: assemble the first time the folder is on screen ----------
+  // ---- entrance: assemble on screen, and again after scrolling back up -----
   React.useEffect(() => {
     if (!appear) return
     const el = rootRef.current
@@ -611,22 +616,73 @@ export default function GlassFolder({
       t = window.setTimeout(() => setEntered(true), 0)
       return () => window.clearTimeout(t)
     }
-    const io = new IntersectionObserver(
+    const enter = () => {
+      window.clearTimeout(t)
+      t = window.setTimeout(() => setEntered(true), appearDelay)
+    }
+    // First appearance: as soon as a quarter of the folder is visible, which is
+    // what a fresh page load shows.
+    const first = new IntersectionObserver(
       (list) => {
-        const e = list[list.length - 1]
-        window.clearTimeout(t)
-        if (e.isIntersecting) {
-          t = window.setTimeout(() => setEntered(true), appearDelay)
-        } else if (e.boundingClientRect.top > 0) {
-          // Scrolled back up past it: take it apart so it assembles again next time.
-          setEntered(false)
-        }
+        if (!list[list.length - 1].isIntersecting) return
+        first.disconnect()
+        enter()
       },
       { threshold: 0.25 },
     )
-    io.observe(el)
+    // After that, a line 70% of the way down the screen decides. Scrolling back
+    // up until the folder sits below the line takes it apart, even while its top
+    // still peeks in under the hero, and scrolling down past the line rebuilds
+    // it. Leaving off the top of the screen keeps it built.
+    // Only a real scroll up counts: opening a folder adds room above it and moves
+    // it down the screen, which must not take it apart.
+    let lastY = window.scrollY
+    let scrollingUp = false
+    let primed = false
+    const line = new IntersectionObserver(
+      (list) => {
+        const e = list[list.length - 1]
+        if (!primed) {
+          // The observer reports once on start; that is not a scroll.
+          primed = true
+          return
+        }
+        if (e.isIntersecting) {
+          first.disconnect()
+          enter()
+        } else if (e.boundingClientRect.top > 0 && scrollingUp && !openRef.current) {
+          window.clearTimeout(t)
+          setEntered(false)
+        }
+      },
+      { rootMargin: "0px 0px -30% 0px", threshold: 0 },
+    )
+    // On a tall screen the first row can sit above that line even at the very
+    // top of the page, so reaching the top takes every folder apart too, and
+    // the first scroll down rebuilds the ones already above the line.
+    let atTop = false
+    const onScroll = () => {
+      const y = window.scrollY
+      if (y !== lastY) scrollingUp = y < lastY
+      lastY = y
+      if (y < 8) {
+        if (!atTop && !openRef.current && el.getBoundingClientRect().top > 0) {
+          atTop = true
+          window.clearTimeout(t)
+          setEntered(false)
+        }
+      } else if (atTop) {
+        atTop = false
+        if (el.getBoundingClientRect().top < window.innerHeight * 0.7) enter()
+      }
+    }
+    first.observe(el)
+    line.observe(el)
+    window.addEventListener("scroll", onScroll, { passive: true })
     return () => {
-      io.disconnect()
+      first.disconnect()
+      line.disconnect()
+      window.removeEventListener("scroll", onScroll)
       window.clearTimeout(t)
     }
   }, [appear, appearDelay])
