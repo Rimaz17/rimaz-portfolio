@@ -71,12 +71,13 @@ export const projects: Project[] = [
       "Hospitals report cases, a Kafka pipeline stores them in milliseconds, and a detector compares each district against its own history and its own map. Inspectors get live alerts scoped to their districts; the public sees district-level status with no account.",
     highlights: [
       { value: "~20 ms", label: "median to store a report, at up to 200 reports/s" },
-      { value: "68%", label: "fewer false alarms across 600 injected outbreaks" },
+      { value: "10.4 → 3.3", label: "false alarms a week after a statistics fix: over two-thirds fewer" },
       { value: "790+", label: "tests, with CI booting the full stack on every PR" },
     ],
     built: [
       "A Kafka event pipeline partitioned by district, with idempotent consumers and Redis rolling windows.",
-      "Per-district z-score detection combined with DBSCAN clustering on PostGIS: clusters confirmed for 79% of local outbreaks, with 0 false clusters in 161 quiet weeks.",
+      "Per-district z-score detection: false alarms cut from 10.4 to 3.3 a week, with 89% of outbreaks that triple the usual level still caught.",
+      "DBSCAN clustering on PostGIS: 79% of local outbreaks ringed on the map, with 0 false rings across 161 quiet-week alerts.",
       "Live alerts pushed over WebSocket, scoped server-side so inspectors only ever see their own districts.",
       "Privacy from the start: personal identifiers dropped at ingestion and locations rounded to ~100 m, across 4 user roles with district access checked in every query.",
       "22 architecture decision records documenting the trade-offs.",
