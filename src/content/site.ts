@@ -167,6 +167,7 @@ export const projects: Project[] = [
     links: [
       { label: "Source on GitHub", href: "https://github.com/Rimaz17/drivon" },
       { label: "Download the APK", href: "https://github.com/Rimaz17/drivon/releases/latest/download/drivon.apk" },
+      { label: "Read the write-up", href: "https://rimazsaththar.hashnode.dev/i-gave-an-ai-access-to-my-users-data-here-s-how-i-made-sure-it-couldn-t-change-anything" },
     ],
     video: { src: S("drivon", "demo.mp4"), captions: S("drivon", "demo.en.vtt"), duration: "3 min" },
     shots: [
@@ -646,6 +647,7 @@ export const openSource: Contribution[] = [
 ];
 
 export const writing = [
+  { title: "I Gave an AI Access to My Users' Data", short: "The read-only AI assistant", blurb: "20 read-only lookups, no write tools, and a server that never lets the model choose whose data it reads.", href: "https://rimazsaththar.hashnode.dev/i-gave-an-ai-access-to-my-users-data-here-s-how-i-made-sure-it-couldn-t-change-anything", date: "Dec 2026", read: "12 min" },
   { title: "Two Users Bought the Last Item. Your Database Allowed It.", short: "The last item, sold twice", blurb: "50 buyers raced for one item. Postgres and MySQL both oversold it, and REPEATABLE READ only saved one of them.", href: "https://rimazsaththar.hashnode.dev/two-users-bought-the-last-item-database-race-condition", date: "Nov 2026", read: "13 min" },
   { title: "1,200 Requests Through a Limit of 100", short: "1,200 through a limit of 100", blurb: "Why a Redis counter breaks across instances, and how one atomic Lua script and a circuit breaker fixed it.", href: "https://rimazsaththar.hashnode.dev/1-200-requests-through-a-limit-of-100-building-a-distributed-rate-limiter-in-go", date: "Nov 2026", read: "12 min" },
   { title: "The OpenSSL Bug That Hid for 11 Years", short: "The 11-year OpenSSL bug", blurb: "A silent printing failure behind an ignored return value, a 2015 refactor, and a four-line fix.", href: "https://rimazsaththar.hashnode.dev/the-openssl-bug-that-hid-for-11-years-behind-an-ignored-return-value", date: "Nov 2026", read: "8 min" },
