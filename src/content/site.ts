@@ -554,6 +554,24 @@ export const openSource: Contribution[] = [
     },
   },
   {
+    project: "WSO2 Identity Server",
+    language: "Java",
+    note: "Choreo Labs (formerly WSO2) · open-source identity platform",
+    pr: "#1180",
+    href: "https://github.com/wso2-extensions/identity-governance/pull/1180",
+    issue: "https://github.com/wso2/product-is/issues/28844",
+    status: "Merged",
+    when: "Merged Dec 2026",
+    detail: "Made a password reset request without a confirmation code return a clear 400 instead of crashing with a 500.",
+    headline: "How I turned a password reset crash into a clear error",
+    story: {
+      problem:
+        "If a password reset request reached WSO2 Identity Server without its confirmation code, getValidatedUser() passed the missing code on to the database lookup and crashed with a NullPointerException, so the user got a 500 and the server logged an error.",
+      fix: "In NotificationPasswordRecoveryManager.java the method now rejects a missing or blank code up front with the existing 'invalid code' client error, and a data-driven test covers null, empty and blank codes. After review I changed the message for a null code to read \"Invalid Code 'null'.\" while blank codes keep the old text for backward compatibility.",
+      result: "Approved and merged by a maintainer, and the full product integration tests passed with the fix.",
+    },
+  },
+  {
     project: "OpenSSL",
     language: "C",
     note: "31k stars",
@@ -657,7 +675,7 @@ export const about = {
   bio: [
     "I'm a Computer Science undergraduate at the University of Westminster (IIT) and the co-founder and tech lead of QuickBrix, a construction-materials marketplace.",
     "Most of my work lives on the server: Java and Spring Boot, Go, Python, PostgreSQL, Redis and Kafka. I like problems where correctness is easy to get wrong, so I measure everything and write the tests that prove it.",
-    "I also contribute to open-source software: fixes merged in Jaeger, Sorbet, Apache Gravitino, NUnit and sudo-rs, and an approved fix for a bug OpenSSL had carried since 2015.",
+    "I also contribute to open-source software: fixes merged in Jaeger, WSO2 Identity Server, Sorbet, Apache Gravitino, NUnit and sudo-rs, and an approved fix for a bug OpenSSL had carried since 2015.",
     "For almost four years I also tested other people's software for a living, which taught me that the bug is usually in the part everyone assumed was fine.",
   ],
   education: [

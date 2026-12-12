@@ -9,7 +9,7 @@ A portfolio laid out as a desk of frosted-glass folders. Each part of the portfo
 | Projects | Sentinel, RateGuard, Drivon, Clientele, Clovio | The project page |
 | More projects | ShopSphere, LinkForge, RecruitFlow, PriceTracker | The project page |
 | Experience | QuickBrix, freelance QA | A Quick Look note |
-| Open source | Jaeger, OpenSSL, Sorbet, Gravitino, NUnit, sudo-rs | The pull request on GitHub |
+| Open source | Jaeger, WSO2 Identity Server, OpenSSL, Sorbet, Gravitino, NUnit, sudo-rs | The pull request on GitHub |
 | Writing | Three articles | The article on Hashnode |
 | About | Bio, education, recognition, toolbox | A Quick Look note |
 
