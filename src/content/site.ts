@@ -210,7 +210,10 @@ export const projects: Project[] = [
       "A GitHub Actions pipeline that ships Docker images to AWS Elastic Beanstalk.",
     ],
     stack: ["Java 17", "Spring Boot 3", "Spring Security · JWT", "React", "Angular", "PostgreSQL", "Flyway", "Amazon S3", "AWS Elastic Beanstalk", "Docker", "GitHub Actions"],
-    links: [{ label: "Source on GitHub", href: "https://github.com/Rimaz17/clientele" }],
+    links: [
+      { label: "Source on GitHub", href: "https://github.com/Rimaz17/clientele" },
+      { label: "Read the write-up", href: "https://rimazsaththar.hashnode.dev/adding-sign-in-with-choreo-to-a-spring-boot-and-react-app" },
+    ],
     shots: [
       { src: S("clientele", "dashboard.webp"), alt: "Clientele dashboard with stat cards and charts", caption: "Dashboard: stat cards, monthly sign-ups, gender split and age distribution.", width: 1600, height: 1189 },
       { src: S("clientele", "customers.webp"), alt: "Customer list filtered and sorted with page controls", caption: "Customers, filtered by gender and age and sorted by name.", width: 1600, height: 1000 },
@@ -665,6 +668,7 @@ export const openSource: Contribution[] = [
 ];
 
 export const writing = [
+  { title: "Adding Sign in with Choreo to a Spring Boot and React App", short: "Sign in with Choreo", blurb: "One new endpoint, six checks on every token before the API trusts it, and the five problems I hit on the way.", href: "https://rimazsaththar.hashnode.dev/adding-sign-in-with-choreo-to-a-spring-boot-and-react-app", date: "Dec 2026", read: "14 min" },
   { title: "I Gave an AI Access to My Users' Data", short: "The read-only AI assistant", blurb: "20 read-only lookups, no write tools, and a server that never lets the model choose whose data it reads.", href: "https://rimazsaththar.hashnode.dev/i-gave-an-ai-access-to-my-users-data-here-s-how-i-made-sure-it-couldn-t-change-anything", date: "Dec 2026", read: "12 min" },
   { title: "Two Users Bought the Last Item. Your Database Allowed It.", short: "The last item, sold twice", blurb: "50 buyers raced for one item. Postgres and MySQL both oversold it, and REPEATABLE READ only saved one of them.", href: "https://rimazsaththar.hashnode.dev/two-users-bought-the-last-item-database-race-condition", date: "Nov 2026", read: "13 min" },
   { title: "1,200 Requests Through a Limit of 100", short: "1,200 through a limit of 100", blurb: "Why a Redis counter breaks across instances, and how one atomic Lua script and a circuit breaker fixed it.", href: "https://rimazsaththar.hashnode.dev/1-200-requests-through-a-limit-of-100-building-a-distributed-rate-limiter-in-go", date: "Nov 2026", read: "12 min" },
