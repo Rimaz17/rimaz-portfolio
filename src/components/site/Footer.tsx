@@ -3,7 +3,7 @@ import { person } from "@/content/site"
 import { Reveal } from "@/components/site/Reveal"
 
 export function Footer() {
-  const links = Object.values(person.links)
+  const links = [{ label: "CV", href: person.cv }, ...Object.values(person.links)]
   return (
     <footer className="mx-auto max-w-[1180px] px-6 pb-36 pt-8">
       <Reveal className="glass flex flex-col items-start justify-between gap-8 rounded-[1.6rem] p-8 sm:flex-row sm:items-end sm:p-10">

@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef } from "react"
-import { ArrowUpRight, ChevronDown, Mail } from "lucide-react"
+import { ArrowUpRight, ChevronDown, FileText, Mail } from "lucide-react"
 import { useLenis } from "lenis/react"
 import { gsap, useGSAP } from "@/lib/gsap"
 import { person } from "@/content/site"
@@ -60,10 +60,14 @@ export function Hero() {
         {person.intro}
       </p>
 
-      <div data-hero className="mt-7 flex flex-wrap justify-center gap-2 sm:mt-9 sm:gap-3 max-sm:[&>a]:!h-10 max-sm:[&>a]:!px-3.5 max-sm:[&>a]:!text-[13px]">
+      <div data-hero className="mt-7 flex max-w-[17rem] flex-wrap justify-center gap-2 sm:mt-9 sm:max-w-none sm:gap-3 max-sm:[&>a]:!h-10 max-sm:[&>a]:!px-3.5 max-sm:[&>a]:!text-[13px]">
         <a href={`mailto:${person.email}`} className="key-dark">
           <Mail className="size-4" aria-hidden />
           Email me
+        </a>
+        <a href={person.cv} target="_blank" rel="noopener noreferrer" className="key-milk">
+          <FileText className="size-4 opacity-60" aria-hidden />
+          View CV
         </a>
         <a href={person.links.github.href} target="_blank" rel="noopener noreferrer" className="key-milk">
           GitHub
