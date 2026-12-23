@@ -9,9 +9,9 @@ export type Link = { label: string; href: string };
 export const person = {
   name: "Rimaz Saththar",
   role: "Backend & Distributed Systems",
-  headline: "Co-founder of QuickBrix | Full-Stack, Backend & Distributed Systems | Open-source contributor (OpenSSL, Jaeger, Sorbet)",
+  headline: "Co-founder of QuickBrix | Backend & Distributed Systems | RAG & LLM products | Open source: OpenSSL, Jaeger, Sorbet",
   intro:
-    "I build full-stack products with backends that stay correct under load: rate limiters that hold across instances, event pipelines that don't drop reports, and ordering systems that never sell the same job twice.",
+    "I build full-stack products with backends that stay correct under load: rate limiters that hold across instances, event pipelines that don't drop reports, ordering systems that never sell the same job twice, and AI features that answer from real data.",
   status: "CS undergraduate · Co-founder of QuickBrix",
   location: "Sri Lanka",
   email: "rimaz.asm@gmail.com",
